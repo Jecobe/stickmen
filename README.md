@@ -66,6 +66,19 @@ the figures are original, coloured stick figures drawn entirely in code.
 
 ## Install
 
+The easiest way is the AppImage from the
+[Releases](https://github.com/Jecobe/stickmen/releases) page. It runs on any
+distro with Plasma 6 (glibc 2.35 or newer):
+
+```sh
+chmod +x Stickmen-*-x86_64.AppImage
+./Stickmen-*-x86_64.AppImage
+```
+
+"Start on login" in the settings works with the AppImage too.
+
+To build from source:
+
 ```sh
 git clone https://github.com/Jecobe/stickmen.git
 cd stickmen

@@ -1116,7 +1116,12 @@ pub fn autostart_path() -> std::path::PathBuf {
 fn set_autostart(on: bool) {
     let p = autostart_path();
     if on {
-        let exe = std::env::current_exe().map(|e| e.display().to_string()).unwrap_or_else(|_| "stickmen-rs".into());
+        // from an AppImage, start the .AppImage file itself (the running copy lives in a temporary mount)
+        let exe = std::env::var("APPIMAGE")
+            .ok()
+            .filter(|p| !p.is_empty())
+            .or_else(|| std::env::current_exe().ok().map(|e| e.display().to_string()))
+            .unwrap_or_else(|| "stickmen-rs".into());
         let _ = std::fs::create_dir_all(p.parent().unwrap());
         let _ = std::fs::write(
             &p,

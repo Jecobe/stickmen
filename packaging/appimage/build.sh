@@ -23,7 +23,8 @@ cargo zigbuild --release --target "$TARGET.$GLIBC"
 
 APPDIR=target/appimage/Stickmen.AppDir
 rm -rf "$APPDIR"
-mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/scalable/apps"
+mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/scalable/apps" \
+         "$APPDIR/usr/share/icons/hicolor/256x256/apps"
 for b in stickmen-rs stickmen-rs-settings stickmen-rs-notepad; do
     install -m755 "target/$TARGET/release/$b" "$APPDIR/usr/bin/$b"
     strip "$APPDIR/usr/bin/$b"
@@ -39,9 +40,11 @@ Terminal=false
 Categories=Game;Amusement;
 DESK
 cp icons/stickmen.svg "$APPDIR/usr/share/icons/hicolor/scalable/apps/stickmen.svg"
+cp icons/stickmen-256.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/stickmen.png"
 ln -sf usr/share/applications/stickmen.desktop "$APPDIR/stickmen.desktop"
-ln -sf usr/share/icons/hicolor/scalable/apps/stickmen.svg "$APPDIR/stickmen.svg"
-ln -sf stickmen.svg "$APPDIR/.DirIcon"
+# the AppImage's own icon must be a PNG (file managers and thumbnailers read it)
+ln -sf usr/share/icons/hicolor/256x256/apps/stickmen.png "$APPDIR/stickmen.png"
+ln -sf stickmen.png "$APPDIR/.DirIcon"
 cat > "$APPDIR/AppRun" <<'RUN'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"

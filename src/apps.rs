@@ -1546,11 +1546,13 @@ pub async fn a_open_app(force: bool) {
         (f.id, app_id)
     };
     let _release = act::OnDrop::new(move |w: &mut World| w.apps.release(me));
-    let down = {
-        let (f, w) = cx();
-        (f.mode == GROUND && f.plat != "floor").then_some((f.x, w.floor.y))
-    };
-    if let Some((x, y)) = down {
+    // get down to the floor, hopping window to window if they're stacked
+    for _ in 0..4 {
+        let down = {
+            let (f, w) = cx();
+            (f.mode == GROUND && f.plat != "floor").then_some((f.x, w.floor.y))
+        };
+        let Some((x, y)) = down else { break };
         behave::a_jump_to(x, y).await;
         frame().await;
     }
@@ -1858,6 +1860,15 @@ mod tests {
         w.apps.enabled = true;
         w.apps.allow = vec![NOTEPAD.into(), "org.kde.kcalc".into()];
         for (app, secs) in [(NOTEPAD, 12.0), ("org.kde.kcalc", 12.0)] {
+            // figures in the air can't be sent off; wait until ours has landed
+            for _ in 0..600 {
+                if w.fig(id).map(|f| f.mode == GROUND && f.act_name != "knocked").unwrap_or(false) {
+                    break;
+                }
+                t += dt as f64;
+                AppBridge::poll(&mut w);
+                w.step(dt, t);
+            }
             w.apps.force_next = Some(app.into());
             assert!(try_apps(&mut w));
             assert_eq!(w.fig(id).unwrap().act_name, "app");

@@ -60,15 +60,9 @@ pub const FHAND: usize = 9;
 pub const BELBOW: usize = 10;
 pub const BHAND: usize = 11;
 pub const NJ: usize = 12;
-pub const JOINT_NAMES: [&str; NJ] =
-    ["hip", "neck", "sh", "head", "fknee", "ffoot", "bknee", "bfoot", "felbow", "fhand", "belbow", "bhand"];
 
 pub type P2 = (f32, f32);
 pub type Pts = [P2; NJ];
-
-pub fn joint_index(name: &str) -> Option<usize> {
-    JOINT_NAMES.iter().position(|n| *n == name)
-}
 
 /// Joint positions relative to the hip (y points down). f = facing, from -1
 /// (left) to +1 (right); in between the figure is turning toward the viewer,

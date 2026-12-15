@@ -2,7 +2,6 @@
 //! (being hit, pushed, grabbed, thrown, landing). What it decides to do lives in
 //! behave.rs (activities).
 use std::collections::VecDeque;
-use std::f32::consts::PI;
 
 use crate::act::{self, Act, ActCell};
 use crate::modes::*;
@@ -908,7 +907,8 @@ impl Figure {
         if self.vy <= 0.0 {
             return;
         }
-        if self.ignore_plat.is_some() && self.bottom > self.ignore_y + 6.0 {
+        // stop ignoring the platform we jumped down from only once we are fully past it
+        if self.ignore_plat.is_some() && self.prev_bottom > self.ignore_y + 6.0 {
             self.ignore_plat = None;
         }
         let (pb, nb) = (self.prev_bottom, self.bottom);
@@ -1719,6 +1719,3 @@ pub async fn a_rag() {
     }
 }
 
-pub fn pi() -> f32 {
-    PI
-}

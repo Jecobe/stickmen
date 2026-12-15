@@ -71,16 +71,6 @@ impl Rgba {
         let (h, s, v) = self.hsv();
         Rgba::from_hsv(h, s, v * 100.0 / factor, self.3)
     }
-    /// QColor::lighter(factor)
-    pub fn lighter(self, factor: f32) -> Rgba {
-        let (h, mut s, v) = self.hsv();
-        let mut v = v * factor / 100.0;
-        if v > 1.0 {
-            s = (s - (v - 1.0)).max(0.0);
-            v = 1.0;
-        }
-        Rgba::from_hsv(h, s, v, self.3)
-    }
 }
 
 pub fn outline_for(c: Rgba) -> Rgba {
@@ -101,14 +91,6 @@ pub fn stroke(width: f32) -> Stroke {
 pub fn circle(pm: &mut PixmapMut, x: f32, y: f32, r: f32, c: Rgba) {
     if let Some(path) = PathBuilder::from_circle(x, y, r.max(0.1)) {
         pm.fill_path(&path, &paint(c), FillRule::Winding, Transform::identity(), None);
-    }
-}
-
-pub fn ellipse(pm: &mut PixmapMut, x: f32, y: f32, rx: f32, ry: f32, c: Rgba) {
-    if let Some(r) = tiny_skia::Rect::from_xywh(x - rx, y - ry, 2.0 * rx, 2.0 * ry) {
-        if let Some(path) = PathBuilder::from_oval(r) {
-            pm.fill_path(&path, &paint(c), FillRule::Winding, Transform::identity(), None);
-        }
     }
 }
 
@@ -482,17 +464,3 @@ pub fn draw_effect(pm: &mut PixmapMut, e: &Effect, ox: f32, oy: f32) {
     }
 }
 
-/// A little waving stick figure (RGBA, premultiplied) for icons.
-pub fn icon_pixmap(color: &str, size: u32) -> tiny_skia::Pixmap {
-    let mut pm = tiny_skia::Pixmap::new(size, size).unwrap();
-    let h = size as f32 * 0.86;
-    let pts = P::fk(&P::wave(0.6), h, 1.0);
-    let xs: Vec<f32> = pts.iter().map(|p| p.0).collect();
-    let ys: Vec<f32> = pts.iter().map(|p| p.1).collect();
-    let (mnx, mxx) = (xs.iter().cloned().fold(f32::MAX, f32::min), xs.iter().cloned().fold(f32::MIN, f32::max));
-    let (mny, mxy) = (ys.iter().cloned().fold(f32::MAX, f32::min), ys.iter().cloned().fold(f32::MIN, f32::max));
-    let ox = size as f32 / 2.0 - (mnx + mxx) / 2.0;
-    let oy = size as f32 / 2.0 - (mny - P::HEAD_R * h + mxy + P::LINE * h / 2.0) / 2.0;
-    draw_body(&mut pm.as_mut(), &pts, h, Rgba::parse(color), ox, oy, None, 1.0);
-    pm
-}

@@ -263,10 +263,6 @@ static EXTENT: LazyLock<[(f32, f32); 4]> = LazyLock::new(|| {
     })
 });
 
-pub fn blueprint(kind: &str) -> &'static [Step] {
-    &BLUEPRINTS[kind_index(kind).unwrap_or(0)]
-}
-
 /// (x0, x1) in H units, before flipping.
 pub fn extent_of(kind: &str) -> (f32, f32) {
     EXTENT[kind_index(kind).unwrap_or(0)]
@@ -394,10 +390,6 @@ impl Structure {
         self.cur >= self.steps.len()
     }
 
-    pub fn name(&self) -> &'static str {
-        name_of(self.kind)
-    }
-
     pub fn wx(&self, x: f32) -> f32 {
         self.geo().wx(x)
     }
@@ -408,10 +400,6 @@ impl Structure {
 
     pub fn w(&self, p: P2) -> P2 {
         self.geo().w(p)
-    }
-
-    pub fn extent(&self) -> (f32, f32) {
-        self.extent_at(self.h)
     }
 
     pub fn extent_at(&self, h: f32) -> (f32, f32) {
@@ -654,11 +642,6 @@ impl Structure {
         self.debris.is_some() && self.debris_t > 1.8
     }
 
-    /// Drawing box in world px (x0, y0, x1, y1).
-    pub fn bounds(&self) -> (f32, f32, f32, f32) {
-        self.bounds_at(self.h, self.base)
-    }
-
     pub fn bounds_at(&self, h: f32, floor_y: f32) -> (f32, f32, f32, f32) {
         if let Some(deb) = &self.debris {
             if deb.is_empty() {
@@ -716,17 +699,6 @@ pub fn add_work_in(w: &mut World, sid: &str, dt: f32) -> bool {
     if r {
         w.rebuild();
     }
-    w.structures_dirty = true;
-    true
-}
-
-/// Structure::collapse plus the world bookkeeping.
-pub fn collapse_in(w: &mut World, sid: &str) -> bool {
-    let (fy, h) = (w.floor.y, w.h);
-    if !w.structure_mut(sid).map(|s| s.collapse(fy, h)).unwrap_or(false) {
-        return false;
-    }
-    w.rebuild();
     w.structures_dirty = true;
     true
 }

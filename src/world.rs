@@ -164,7 +164,6 @@ pub struct World {
     pub gravity: f32,
     /// monotonic seconds since start, for timing
     pub clock: f64,
-    t0: Instant,
     /// time spent in each part of the last frame (ms): buildings, behaviour, physics
     pub timing: (f32, f32, f32),
     /// figures that burnt up (so the app knows to save the crew)
@@ -220,7 +219,6 @@ impl World {
             toys: crate::toys::Toys::default(),
             gravity: 1.0,
             clock: 0.0,
-            t0: Instant::now(),
             timing: (0.0, 0.0, 0.0),
             figures_died: 0,
         };
@@ -236,10 +234,6 @@ impl World {
     }
     pub fn top(&self) -> f32 {
         self.screen.1
-    }
-
-    pub fn now(&self) -> f64 {
-        self.t0.elapsed().as_secs_f64()
     }
 
     pub fn set_screen(&mut self, screen: (f32, f32, f32, f32)) {
@@ -285,10 +279,6 @@ impl World {
 
     pub fn figs(&self) -> impl Iterator<Item = &Figure> {
         self.figures.iter().flatten().map(|b| b.as_ref())
-    }
-
-    pub fn figs_mut(&mut self) -> impl Iterator<Item = &mut Figure> {
-        self.figures.iter_mut().flatten().map(|b| b.as_mut())
     }
 
     pub fn count(&self) -> usize {
@@ -422,14 +412,6 @@ impl World {
             return Some(&self.floor);
         }
         self.platforms.iter().find(|p| p.pid == pid && p.x0 - tol <= x && x <= p.x1 + tol)
-    }
-
-    /// Any platform with this id, wherever it is.
-    pub fn plat_by_id(&self, pid: &str) -> Option<&Plat> {
-        if pid == "floor" {
-            return Some(&self.floor);
-        }
-        self.platforms.iter().find(|p| p.pid == pid)
     }
 
     pub fn all_plats(&self) -> impl Iterator<Item = &Plat> {

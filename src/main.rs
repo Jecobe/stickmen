@@ -245,7 +245,7 @@ fn anger_test() {
     w.apply_feed(&serde_json::json!({"a": [0, 0, 1920, 1040], "w": [], "c": [900, 900]}), 0.0);
     let id = w.add_figure("#ff8a1f", "Orange", Some(900.0));
     let mut t = 0.0;
-    let mut run = |w: &mut world::World, secs: f32, t: &mut f64| {
+    let run = |w: &mut world::World, secs: f32, t: &mut f64| {
         for _ in 0..(secs * 60.0) as usize {
             *t += 1.0 / 60.0;
             w.step(1.0 / 60.0, *t);

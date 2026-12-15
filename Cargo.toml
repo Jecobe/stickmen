@@ -1,0 +1,40 @@
+[package]
+name = "stickmen-rs"
+version = "0.1.0"
+edition = "2024"
+default-run = "stickmen-rs"
+description = "Stick figures that live on your KDE Plasma desktop (inspired by Alan Becker's Animator vs. Animation)"
+readme = "README.md"
+license = "GPL-3.0-only"
+repository = "https://github.com/Jecobe/stickmen"
+keywords = ["desktop", "kde", "wayland", "stick-figures", "animation"]
+categories = ["games"]
+
+[dependencies]
+ab_glyph = "0.2.33"
+ashpd = { version = "0.14.3", default-features = false, features = ["tokio", "remote_desktop", "screencast"] }
+atspi = { version = "0.30.0", default-features = false, features = ["proxies", "connection", "tokio"] }
+calloop = "0.14.5"
+dirs = "7.0.0"
+eframe = { version = "0.38.0", default-features = false, features = ["default_fonts", "glow", "wayland"] }
+futures-channel = "0.3.34"
+ksni = "0.3.9"
+libc = "0.2"
+rand = "0.10.5"
+rayon = "1.12.0"
+regex = "1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+smithay-client-toolkit = "0.21.1"
+tiny-skia = "0.12.0"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "sync", "time", "macros", "signal"] }
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[[bin]]
+name = "stickmen-rs-notepad"
+path = "src/bin/notepad.rs"
+
+[[bin]]
+name = "stickmen-rs-settings"
+path = "src/bin/settings.rs"
+
